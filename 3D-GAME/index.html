@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>내 방 탈출</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
+  <style>
+    /* ── 공통 상단 메뉴 (모든 페이지에 똑같이 들어 있어요) ── */
+    .site-menu {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000; height: 60px;
+      background: rgba(15, 17, 25, 0.88);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1px solid #2c3147;
+      font-family: 'Galmuri11', 'Malgun Gothic', sans-serif; line-height: 1.6;
+    }
+    .site-menu__inner {
+      max-width: 1080px; height: 100%; margin: 0 auto; padding: 0 20px; box-sizing: border-box;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .site-logo {
+      font-family: 'Galmuri14', 'Galmuri11', sans-serif; font-size: 20px; letter-spacing: 2px;
+      color: #e8eaf2; text-decoration: none; white-space: nowrap;
+    }
+    .site-logo span { color: #ff4fa3; }
+    .site-nav { display: flex; gap: 4px; }
+    .site-nav a {
+      color: #9aa0b8; font-size: 14px; text-decoration: none; white-space: nowrap;
+      padding: 6px 12px; border-radius: 6px;
+    }
+    .site-nav a:hover, .site-nav a:focus-visible { color: #e8eaf2; background: #1f2333; outline: none; }
+    @media (max-width: 480px) {
+      .site-menu__inner { padding: 0 12px; gap: 8px; }
+      .site-logo { font-size: 16px; letter-spacing: 1px; }
+      .site-nav a { padding: 6px 8px; font-size: 13px; }
+    }
+
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #1e1b26; }
+    body { font-family: 'Galmuri11', "Malgun Gothic", sans-serif; color: #fff; }
+    canvas { display: block; }
+    button { font-family: inherit; cursor: pointer; }
+
+    /* ----- 왼쪽 위: 제목 + 타이머 ----- */
+    #hud {
+      position: fixed; top: 76px; left: 16px;
+      padding: 8px 14px; border-radius: 8px;
+      background: rgba(15, 17, 25, 0.8); border: 1px solid #2c3147;
+      font-size: 14px; line-height: 1.5;
+      pointer-events: none;
+    }
+    #timer { font-variant-numeric: tabular-nums; color: #ffd36b; }
+
+    /* ----- 오른쪽 위: 가방(인벤토리) + 힌트 ----- */
+    #bag {
+      position: fixed; top: 76px; right: 16px;
+      padding: 10px 12px; border-radius: 10px;
+      background: rgba(15, 17, 25, 0.8); border: 1px solid #2c3147;
+      text-align: center;
+    }
+    #bag-title { font-size: 13px; margin-bottom: 8px; color: #ddd; }
+    #slots { display: grid; grid-template-columns: repeat(2, 52px); gap: 8px; }
+    .slot {
+      width: 52px; height: 52px; box-sizing: border-box;
+      border: 2px dashed rgba(255, 255, 255, 0.25); border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px; background: none; color: inherit; padding: 0;
+    }
+    .slot.filled { border: 2px solid #ffd36b; background: rgba(255, 211, 107, 0.12); }
+    .slot.used { opacity: 0.4; }
+    .slot.pop { animation: pop 0.5s ease; }
+    @keyframes pop { 0% { transform: scale(0.3); } 70% { transform: scale(1.2); } 100% { transform: scale(1); } }
+    #hint-btn {
+      margin-top: 10px; width: 100%; padding: 6px 0;
+      border: none; border-radius: 6px;
+      background: #1f2333; color: #fff; font-size: 13px;
+    }
+    #hint-btn:hover { background: #2c3147; }
+
+    /* ----- 마우스 이름표 ----- */
+    #tooltip {
+      position: fixed; display: none;
+      padding: 4px 10px; border-radius: 6px;
+      background: rgba(15, 17, 25, 0.9); color: #ffe7a3;
+      font-size: 13px; white-space: nowrap;
+      pointer-events: none;
+    }
+
+    /* ----- 아래쪽 대사창 ----- */
+    #dialog {
+      position: fixed; left: 50%; bottom: 32px; transform: translateX(-50%);
+      width: min(640px, calc(100% - 48px)); box-sizing: border-box;
+      padding: 18px 22px 14px; border-radius: 12px;
+      background: rgba(24, 27, 39, 0.95);
+      border: 2px solid #ffd36b;
+      display: none;
+    }
+    #dialog h3 { margin: 0 0 8px; font-size: 16px; color: #ffd36b; }
+    #dialog p { margin: 0; font-size: 15px; line-height: 1.7; }
+    #dialog .got { color: #9be89b; }
+    #dialog small { display: block; margin-top: 10px; text-align: right; color: #aaa; }
+
+    /* ----- 가운데 창 (비밀번호, 탈출 성공) ----- */
+    .modal {
+      position: fixed; inset: 0; display: none;
+      align-items: center; justify-content: center;
+      background: rgba(0, 0, 0, 0.55);
+    }
+    .panel {
+      background: #181b27; border: 2px solid #ffd36b; border-radius: 14px;
+      padding: 22px 26px; text-align: center; min-width: 240px;
+    }
+    .panel h2, .panel h3 { margin: 0 0 14px; color: #ffd36b; }
+    #code { display: flex; gap: 10px; justify-content: center; margin-bottom: 10px; }
+    #code span {
+      width: 46px; height: 56px; border-radius: 8px;
+      background: #14121c; border: 2px solid #555;
+      font-size: 30px; line-height: 56px;
+    }
+    #keypad-msg { min-height: 22px; margin: 0 0 12px; font-size: 14px; color: #ccc; }
+    #keypad-msg.bad { color: #ff7b7b; }
+    #keys { display: grid; grid-template-columns: repeat(3, 60px); gap: 8px; justify-content: center; }
+    #keys button {
+      height: 48px; border: none; border-radius: 8px;
+      background: #1f2333; color: #fff; font-size: 20px;
+    }
+    #keys button:hover { background: #2c3147; }
+    #keys button.ok { background: #3f7d4f; font-size: 16px; }
+    .link { margin-top: 14px; background: none; border: none; color: #aaa; font-size: 13px; }
+    .shake { animation: shake 0.4s; }
+    @keyframes shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+    #end p { font-size: 16px; margin: 6px 0; }
+    #restart {
+      margin-top: 16px; padding: 10px 24px; border: none; border-radius: 8px;
+      background: #ffd36b; color: #0f1119; font-size: 16px; font-weight: bold;
+    }
+  </style>
+  <script type="importmap">
+    { "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
+  </script>
+</head>
+<body>
+  <!-- ───────── 공통 상단 메뉴 ───────── -->
+  <header class="site-menu">
+    <div class="site-menu__inner">
+      <a class="site-logo" href="../index.html#about">MY<span>·</span>ARCADE</a>
+      <nav class="site-nav" aria-label="공통 메뉴">
+        <a href="../index.html#about">소개</a>
+        <a href="../index.html#works">작품</a>
+        <a href="../index.html#support">후원하기</a>
+      </nav>
+    </div>
+  </header>
+
+  <div id="hud">🗝️ 내 방 탈출 · <span id="timer">00:00</span><br />
+    <small>반짝이는 물건을 클릭해 단서를 모으고 방문을 열자!</small></div>
+
+  <div id="bag">
+    <div id="bag-title">🎒 가방</div>
+    <div id="slots"></div>
+    <button id="hint-btn">💡 힌트</button>
+  </div>
+
+  <div id="tooltip"></div>
+
+  <div id="dialog">
+    <h3 id="dialog-title"></h3>
+    <p id="dialog-text"></p>
+    <small>클릭하거나 Esc로 닫기</small>
+  </div>
+
+  <div id="keypad" class="modal">
+    <div class="panel" id="keypad-panel">
+      <h3>🔒 방문 자물쇠</h3>
+      <div id="code"><span></span><span></span><span></span></div>
+      <p id="keypad-msg">3자리 숫자를 입력하세요</p>
+      <div id="keys"></div>
+      <button class="link" id="keypad-close">닫기 (Esc)</button>
+    </div>
+  </div>
+
+  <div id="end" class="modal">
+    <div class="panel">
+      <h2>🎉 탈출 성공!</h2>
+      <p>걸린 시간: <b id="end-time"></b></p>
+      <p>힌트 사용: <b id="end-hints"></b></p>
+      <button id="restart">다시 하기</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    // ===== 설정값 =====
+    const ROOM = { width: 10, depth: 10, height: 3.2, wall: 0.2 };
+    const VIEW_SIZE = 14;   // 화면에 보이는 세로 범위 (값이 클수록 멀리 보임)
+    const PASSWORD = '371'; // 방문 비밀번호
+
+    // =====================================================
+    // 1단계: 기본 구조 (장면, 카메라, 조명, 바닥, 벽, 방문)
+    // =====================================================
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x1e1b26);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    document.body.appendChild(renderer.domElement);
+
+    // 쿼터뷰 카메라: 원근감이 없는 정사영 카메라를 대각선 위에 고정
+    const aspect = window.innerWidth / window.innerHeight;
+    const camera = new THREE.OrthographicCamera(
+      (-VIEW_SIZE * aspect) / 2, (VIEW_SIZE * aspect) / 2,
+      VIEW_SIZE / 2, -VIEW_SIZE / 2,
+      0.1, 100
+    );
+    camera.position.set(12, 12, 12);
+    camera.lookAt(0, 0.8, 0);
+
+    // 조명: 전체 밝기 + 햇빛(그림자)
+    scene.add(new THREE.HemisphereLight(0xfff4e6, 0x5a4a3a, 0.9));
+    const sun = new THREE.DirectionalLight(0xffe8c4, 1.6);
+    sun.position.set(6, 10, 4);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8 });
+    sun.shadow.bias = -0.0005;
+    scene.add(sun);
+
+    const mat = (color, opts = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.75, ...opts });
+    const floorMat = mat(0xc89a6a, { roughness: 0.8 });
+    const wallMat  = mat(0xf2e6d8, { roughness: 0.95 });
+    const trimMat  = mat(0xffffff, { roughness: 0.6 });
+    const doorMat  = mat(0x8a5a3b, { roughness: 0.7 });
+    const goldMat  = mat(0xd4af37, { metalness: 0.8, roughness: 0.3 });
+
+    // 박스를 만들어 장면에 추가하는 도우미 함수
+    function addBox(w, h, d, material, x, y, z) {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+      mesh.position.set(x, y, z);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      scene.add(mesh);
+      return mesh;
+    }
+
+    const { width: W, depth: D, height: H, wall: T } = ROOM;
+
+    // 바닥 + 나무 결 줄무늬
+    addBox(W, 0.2, D, floorMat, 0, -0.1, 0).castShadow = false;
+    const plankMat = mat(0xb8875a, { roughness: 0.85 });
+    for (let i = -W / 2 + 1; i < W / 2; i += 1) {
+      addBox(0.03, 0.005, D, plankMat, i, 0.002, 0).castShadow = false;
+    }
+
+    // 벽 (뒤쪽 + 왼쪽, 카메라 쪽은 비워 둠) + 걸레받이
+    addBox(W + T, H, T, wallMat, 0, H / 2, -D / 2 - T / 2);
+    addBox(T, H, D + T, wallMat, -W / 2 - T / 2, H / 2, 0);
+    addBox(W, 0.15, 0.05, trimMat, 0, 0.075, -D / 2 + 0.025);
+    addBox(0.05, 0.15, D, trimMat, -W / 2 + 0.025, 0.075, 0);
+
+    // =====================================================
+    // 2단계: 소품 (가구 + 단서)
+    // =====================================================
+    const woodDark  = mat(0x6b4a33);
+    const woodMid   = mat(0x9c6b45);
+    const woodLight = mat(0xc9a27a);
+    const white     = mat(0xf7f3ee);
+    const metal     = mat(0x9aa0a6, { metalness: 0.7, roughness: 0.35 });
+    const paper     = mat(0xfffbe8);
+
+    const clues = {};     // 단서 물건들
+    const glowing = [];   // 지금 반짝이는 단서 목록
+
+    // 단서 등록: 은은하게 반짝이게 만든다 (hidden이면 처음엔 숨김)
+    function clue(id, mesh, { color = 0xffc94d, hidden = false } = {}) {
+      mesh.material = mesh.material.clone();
+      mesh.material.emissive = new THREE.Color(color);
+      mesh.visible = !hidden;
+      clues[id] = mesh;
+      glowing.push(mesh);
+      return mesh;
+    }
+    // 다 조사한 단서는 반짝임을 끈다
+    function stopGlow(id) {
+      const m = clues[id];
+      const i = glowing.indexOf(m);
+      if (i >= 0) glowing.splice(i, 1);
+      m.material.emissiveIntensity = 0;
+    }
+
+    // ----- 방문 (뒤쪽 벽, 탈출 목표) — 왼쪽 경첩을 기준으로 열림 -----
+    const DOOR_X = 2.5;
+    const doorPivot = new THREE.Group();
+    let exitLight;
+    {
+      const doorW = 1.2, doorH = 2.2, z = -D / 2 + 0.04;
+      addBox(doorW + 0.2, doorH + 0.1, 0.08, trimMat, DOOR_X, (doorH + 0.1) / 2, z);    // 문틀
+      // 문 너머의 밝은 빛 (문이 열리면 보임)
+      exitLight = addBox(doorW, doorH, 0.01, new THREE.MeshBasicMaterial({ color: 0xfff6d8 }), DOOR_X, doorH / 2, z + 0.045);
+      exitLight.visible = false;
+
+      doorPivot.position.set(DOOR_X - doorW / 2, 0, z + 0.03);
+      scene.add(doorPivot);
+      doorPivot.add(addBox(doorW, doorH, 0.1, doorMat, doorW / 2, doorH / 2, 0));       // 문짝
+      const knob = new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 16), goldMat);      // 손잡이
+      knob.position.set(doorW - 0.15, 0.95, 0.09);
+      knob.castShadow = true;
+      doorPivot.add(knob);
+      // 비밀번호 자물쇠
+      doorPivot.add(clue('lock', addBox(0.16, 0.26, 0.04, mat(0x2f2f3a), doorW - 0.2, 1.35, 0.07), { color: 0xff5d5d }));
+    }
+
+    // ----- 창문 (뒤쪽 벽) -----
+    {
+      const x = -1.5, y = 1.75, z = -D / 2;
+      addBox(1.7, 1.3, 0.06, trimMat, x, y, z + 0.03);
+      addBox(1.5, 1.1, 0.02, mat(0xbfe3ff, { emissive: 0x9fd3ff, emissiveIntensity: 0.6 }), x, y, z + 0.07).castShadow = false;
+      addBox(0.05, 1.1, 0.04, trimMat, x, y, z + 0.08);
+      addBox(1.5, 0.05, 0.04, trimMat, x, y, z + 0.08);
+      addBox(1.9, 0.06, 0.2, trimMat, x, y - 0.68, z + 0.1);
+    }
+
+    // ----- 침대 (왼쪽 뒤 구석) -----
+    {
+      const x = -3.95;
+      addBox(2.0, 0.35, 3.2, woodDark, x, 0.175, -3.35);           // 프레임
+      addBox(1.9, 0.25, 3.0, white, x, 0.475, -3.35);              // 매트리스
+      addBox(1.95, 0.08, 1.9, mat(0x6c8ebf), x, 0.64, -2.8);       // 이불
+      addBox(1.2, 0.18, 0.55, white, x, 0.69, -4.4);               // 베개
+      addBox(2.0, 1.1, 0.12, woodDark, x, 0.55, -4.94);            // 머리판
+      clue('note', addBox(0.3, 0.01, 0.22, paper, x + 0.35, 0.605, -4.05)); // 베개 밑 쪽지
+    }
+
+    // ----- 책장 (뒤쪽 벽, 창문과 방문 사이) -----
+    {
+      const x = 0.6, z = -4.72, w = 1.6, h = 2.2, d = 0.5;
+      addBox(w, h, 0.04, woodMid, x, h / 2, -D / 2 + 0.02);        // 뒤판
+      addBox(0.06, h, d, woodMid, x - w / 2 + 0.03, h / 2, z);     // 옆판
+      addBox(0.06, h, d, woodMid, x + w / 2 - 0.03, h / 2, z);
+      const shelfYs = [0.03, 0.58, 1.13, 1.68, 2.18];
+      shelfYs.forEach((y) => addBox(w - 0.1, 0.05, d - 0.02, woodMid, x, y, z));
+
+      const bookColors = [0x3d5a80, 0x98c1d9, 0xe0c068, 0x5b8c5a, 0x8d6a9f, 0xd9a37a, 0x4a4e69];
+      for (let s = 0; s < 4; s++) {
+        let bx = x - w / 2 + 0.1;
+        for (let i = 0; bx < x + w / 2 - 0.2; i++) {
+          const bw = 0.08 + ((i * 7 + s * 3) % 4) * 0.02;
+          const bh = 0.32 + ((i * 5 + s) % 3) * 0.05;
+          const isRed = s === 2 && i === 3;
+          const book = addBox(bw, bh, 0.3, mat(isRed ? 0xd62828 : bookColors[(i + s * 2) % bookColors.length]),
+            bx + bw / 2, shelfYs[s] + 0.025 + bh / 2, z + (isRed ? 0.08 : 0));
+          if (isRed) clue('redBook', book, { color: 0xff6b6b });   // 튀어나온 빨간 책
+          bx += bw + 0.015;
+        }
+      }
+    }
+
+    // ----- 책상 + 의자 (왼쪽 벽 가운데) — 서랍은 앞으로 빠져나옴 -----
+    const drawer = new THREE.Group();
+    const DRAWER_X = -4.5;
+    {
+      const x = DRAWER_X, z = 0.2;
+      addBox(0.9, 0.06, 1.8, woodLight, x, 0.75, z);                // 상판
+      [[-0.38, -0.82], [-0.38, 0.82], [0.38, -0.82], [0.38, 0.82]].forEach(([dx, dz]) =>
+        addBox(0.06, 0.72, 0.06, woodLight, x + dx, 0.36, z + dz)); // 다리
+
+      drawer.position.set(x, 0.62, z - 0.4);
+      scene.add(drawer);
+      drawer.add(addBox(0.8, 0.18, 0.7, woodMid, 0, 0, 0));                                   // 서랍
+      drawer.add(clue('drawer', addBox(0.04, 0.04, 0.25, metal, 0.42, 0, 0)));                 // 손잡이
+      drawer.add(clue('memo', addBox(0.22, 0.01, 0.22, paper, 0.1, 0.095, 0), { hidden: true })); // 서랍 속 메모
+
+      // 스탠드
+      const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.04, 20), metal);
+      lampBase.position.set(x - 0.15, 0.8, z + 0.6);
+      const lampPole = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.4, 8), metal);
+      lampPole.position.set(x - 0.15, 1.0, z + 0.6);
+      const lampShade = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.18, 20, 1, true),
+        mat(0xffe9a8, { emissive: 0xffd47a, emissiveIntensity: 0.5, side: THREE.DoubleSide }));
+      lampShade.position.set(x - 0.15, 1.25, z + 0.6);
+      [lampBase, lampPole, lampShade].forEach((m) => { m.castShadow = true; scene.add(m); });
+      // 노트북
+      addBox(0.35, 0.02, 0.45, mat(0x2b2d42), x + 0.05, 0.79, z);
+      addBox(0.02, 0.28, 0.45, mat(0x2b2d42), x - 0.12, 0.92, z);
+
+      // 의자
+      const cx = -3.7;
+      addBox(0.5, 0.06, 0.5, woodMid, cx, 0.45, z);
+      addBox(0.06, 0.5, 0.5, woodMid, cx + 0.22, 0.73, z);
+      [[-0.2, -0.2], [-0.2, 0.2], [0.2, -0.2], [0.2, 0.2]].forEach(([dx, dz]) =>
+        addBox(0.05, 0.42, 0.05, woodMid, cx + dx, 0.21, z + dz));
+    }
+
+    // ----- 옷장 (왼쪽 벽 앞쪽) — 오른쪽 문이 열림 -----
+    const wardrobeDoor = new THREE.Group();
+    {
+      const x = -4.6, z = 3.4;
+      const wardrobeMat = mat(0xa47551);
+      addBox(0.7, 2.4, 1.8, wardrobeMat, x, 1.2, z);                 // 본체
+      addBox(0.02, 2.3, 0.02, woodDark, x + 0.36, 1.2, z);           // 문 사이 틈
+      addBox(0.04, 0.25, 0.04, metal, x + 0.37, 1.2, z - 0.12);      // 왼쪽 손잡이
+
+      wardrobeDoor.position.set(x + 0.35, 0, z + 0.9);               // 경첩 위치
+      scene.add(wardrobeDoor);
+      wardrobeDoor.add(addBox(0.04, 2.3, 0.88, wardrobeMat, 0.02, 1.2, -0.45));               // 오른쪽 문
+      wardrobeDoor.add(clue('wardrobe', addBox(0.04, 0.25, 0.04, metal, 0.06, 1.2, -0.78)));   // 오른쪽 손잡이
+    }
+
+    // ----- 러그 -----
+    const rug = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, 0.02, 48), mat(0xe8b4b8, { roughness: 1 }));
+    rug.position.set(0.5, 0.01, 0.8);
+    rug.receiveShadow = true;
+    scene.add(rug);
+
+    // ----- 화분 (오른쪽 뒤 구석) -----
+    {
+      const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.2, 0.4, 20), mat(0xc2703d));
+      pot.position.set(4.3, 0.2, -4.3);
+      const leaves = new THREE.Mesh(new THREE.SphereGeometry(0.45, 16, 12), mat(0x4f8a4b));
+      leaves.position.set(4.3, 0.8, -4.3);
+      [pot, leaves].forEach((m) => { m.castShadow = true; m.receiveShadow = true; scene.add(m); });
+    }
+
+    // =====================================================
+    // 3단계: 마우스로 조사하기
+    // =====================================================
+    // 조사할 수 있는 곳 (box = 클릭 영역 크기, pos = 중심. 작은 물건도 누르기 쉽게 넉넉히)
+    const spots = [
+      { id: 'note',     name: '베개',     glow: 'note',     pos: [-3.95, 0.7, -4.2],         box: [1.3, 0.45, 1.0] },
+      { id: 'redBook',  name: '책장',     glow: 'redBook',  pos: [0.6, 1.1, -4.72],          box: [1.6, 2.2, 0.55] },
+      { id: 'wardrobe', name: '옷장',     glow: 'wardrobe', pos: [-4.6, 1.2, 3.4],           box: [0.8, 2.45, 1.85] },
+      { id: 'drawer',   name: '책상 서랍', glow: 'drawer',  pos: [-4.4, 0.62, -0.2],         box: [1.1, 0.3, 0.8] },
+      { id: 'lock',     name: '방문',     glow: 'lock',     pos: [DOOR_X + 0.1, 1.15, -D / 2 + 0.2], box: [1.4, 2.3, 0.4] },
+      { id: 'window', name: '창문',   pos: [-1.5, 1.75, -D / 2 + 0.1], box: [1.7, 1.3, 0.25],
+        text: '창문은 밖에서 굳게 잠겨 있다. 여기로는 못 나간다.' },
+      { id: 'laptop', name: '노트북', pos: [-4.45, 0.9, 0.2], box: [0.5, 0.35, 0.5],
+        text: '배터리가 다 됐다. 켜지지 않는다.' },
+      { id: 'bed',    name: '침대',   pos: [-3.95, 0.4, -2.75], box: [2.0, 0.8, 2.0],
+        text: '푹신한 이불. 이불 속엔 아무것도 없다.' },
+      { id: 'plant',  name: '화분',   pos: [4.3, 0.6, -4.3], box: [0.9, 1.3, 0.9],
+        text: '물을 줄 때가 됐나 보다. 화분 밑엔 아무것도 없다.' },
+    ];
+
+    // 눈에 보이지 않는 클릭 영역
+    const hitMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
+    const hitMeshes = spots.map((spot) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(...spot.box), hitMat);
+      m.position.set(...spot.pos);
+      m.userData.spot = spot;
+      scene.add(m);
+      return m;
+    });
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    const tooltip = document.getElementById('tooltip');
+    let hovered = null;
+    let ui = 'none';   // 지금 열려 있는 화면: none | dialog | keypad | end
+
+    function pickSpot(e) {
+      pointer.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
+      raycaster.setFromCamera(pointer, camera);
+      const hit = raycaster.intersectObjects(hitMeshes)[0];
+      return hit ? hit.object.userData.spot : null;
+    }
+
+    function hideTooltip() {
+      hovered = null;
+      tooltip.style.display = 'none';
+      renderer.domElement.style.cursor = 'default';
+    }
+
+    renderer.domElement.addEventListener('pointermove', (e) => {
+      if (ui !== 'none') return hideTooltip();
+      hovered = pickSpot(e);
+      if (!hovered) return hideTooltip();
+      renderer.domElement.style.cursor = 'pointer';
+      tooltip.textContent = `🔍 ${hovered.name} 조사하기`;
+      tooltip.style.left = `${e.clientX + 16}px`;
+      tooltip.style.top = `${e.clientY + 16}px`;
+      tooltip.style.display = 'block';
+    });
+
+    // ----- 대사창 -----
+    const dialog = document.getElementById('dialog');
+    function showDialog(title, html) {
+      document.getElementById('dialog-title').textContent = title;
+      document.getElementById('dialog-text').innerHTML = html;
+      dialog.style.display = 'block';
+      ui = 'dialog';
+      hideTooltip();
+    }
+    function closeDialog() {
+      dialog.style.display = 'none';
+      ui = 'none';
+    }
+
+    // =====================================================
+    // 4단계: 상호작용 (가방, 열기, 비밀번호, 탈출)
+    // =====================================================
+
+    // ----- 효과음 (Web Audio로 간단한 소리 만들기) -----
+    let audio;
+    function tone(freq, dur, type = 'sine', delay = 0, vol = 0.15) {
+      audio = audio || new AudioContext();
+      const t0 = audio.currentTime + delay;
+      const osc = audio.createOscillator();
+      const gain = audio.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(vol, t0);
+      gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+      osc.connect(gain).connect(audio.destination);
+      osc.start(t0);
+      osc.stop(t0 + dur);
+    }
+    const sfx = {
+      pickup: () => { tone(660, 0.12); tone(990, 0.2, 'sine', 0.1); },
+      tap:    () => tone(800, 0.05, 'square', 0, 0.04),
+      wrong:  () => { tone(180, 0.2, 'square', 0, 0.08); tone(140, 0.3, 'square', 0.12, 0.08); },
+      open:   () => { tone(220, 0.25, 'triangle'); tone(330, 0.3, 'triangle', 0.15); },
+      win:    () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.35, 'sine', 0.3 + i * 0.13)),
+    };
+
+    // ----- 게임 상태 -----
+    const state = {
+      items: [],             // 가방에 든 아이템 (얻은 순서)
+      used: {},              // 이미 사용한 아이템
+      wardrobeOpen: false,
+      drawerOpen: false,
+      escaped: false,
+      hints: 0,
+      startTime: performance.now(),
+    };
+    const has = (id) => state.items.includes(id);
+
+    // 애니메이션 목표값 (렌더 루프에서 부드럽게 따라감)
+    const anim = { wardrobe: 0, drawer: DRAWER_X, door: 0 };
+
+    // ----- 가방 (인벤토리) -----
+    const ITEMS = {
+      note:     { icon: '📜', name: '쪽지',     desc: '「책장의 <b>빨간 책</b>을 봐.」' },
+      bookmark: { icon: '🔖', name: '책갈피',   desc: '「첫 번째 숫자: <b>3</b>」' },
+      key:      { icon: '🔑', name: '작은 열쇠', desc: '어딘가의 자물쇠에 맞을 것 같다.' },
+      memo:     { icon: '📝', name: '메모',     desc: '「두 번째 숫자: <b>7</b> / 세 번째 숫자: <b>1</b>」' },
+    };
+    const slotsEl = document.getElementById('slots');
+
+    function renderBag(newId) {
+      slotsEl.innerHTML = '';
+      for (let i = 0; i < 4; i++) {
+        const id = state.items[i];
+        const slot = document.createElement('button');
+        slot.className = 'slot';
+        if (id) {
+          const item = ITEMS[id];
+          slot.textContent = item.icon;
+          slot.title = item.name;
+          slot.classList.add('filled');
+          if (state.used[id]) slot.classList.add('used');
+          if (id === newId) slot.classList.add('pop');
+          const desc = state.used[id] ? `${item.desc}<br><i>(이미 사용했다)</i>` : item.desc;
+          slot.addEventListener('click', () => { if (ui === 'none') showDialog(`${item.icon} ${item.name}`, desc); });
+        }
+        slotsEl.appendChild(slot);
+      }
+    }
+    function addItem(id) {
+      state.items.push(id);
+      renderBag(id);
+      sfx.pickup();
+    }
+    const got = (id) => `<br><span class="got">${ITEMS[id].icon} ${ITEMS[id].name}을(를) 가방에 넣었다.</span>`;
+
+    // ----- 물건 조사하기 -----
+    function interact(spot) {
+      switch (spot.id) {
+        case 'note':
+          if (!has('note')) {
+            addItem('note');
+            clues.note.visible = false;
+            stopGlow('note');
+            showDialog('베개', '베개를 들춰 보니 쪽지가 있다!<br>「책장의 <b>빨간 책</b>을 봐.」' + got('note'));
+          } else {
+            showDialog('베개', '베개 밑엔 더 이상 아무것도 없다.');
+          }
+          break;
+
+        case 'redBook':
+          if (!has('bookmark')) {
+            addItem('bookmark');
+            stopGlow('redBook');
+            clues.redBook.position.z -= 0.08;   // 책을 다시 꽂음
+            showDialog('책장', '혼자 튀어나온 빨간 책을 펼쳤다.<br>책갈피에 「첫 번째 숫자: <b>3</b>」 이라고 적혀 있다.' + got('bookmark'));
+          } else {
+            showDialog('책장', '책이 가지런히 꽂혀 있다.');
+          }
+          break;
+
+        case 'wardrobe':
+          if (!state.wardrobeOpen) {
+            state.wardrobeOpen = true;
+            anim.wardrobe = -1.7;
+            stopGlow('wardrobe');
+            sfx.open();
+            addItem('key');
+            showDialog('옷장', '옷장 문을 열었다.<br>옷 사이 구석에서 작은 <b>열쇠</b>를 찾았다!' + got('key'));
+          } else {
+            showDialog('옷장', '옷만 잔뜩 걸려 있다.');
+          }
+          break;
+
+        case 'drawer':
+          if (state.drawerOpen) {
+            showDialog('책상 서랍', '열린 서랍. 메모는 이미 챙겼다.');
+          } else if (!has('key')) {
+            sfx.wrong();
+            showDialog('책상 서랍', '덜컥! 서랍이 잠겨 있다. <b>열쇠</b>가 필요하다.');
+          } else {
+            state.drawerOpen = true;
+            state.used.key = true;
+            anim.drawer = DRAWER_X + 0.55;
+            clues.memo.visible = true;
+            stopGlow('drawer');
+            stopGlow('memo');
+            sfx.open();
+            addItem('memo');
+            showDialog('책상 서랍', '🔑 열쇠로 서랍을 열었다! 메모가 들어 있다.<br>「두 번째 숫자: <b>7</b> / 세 번째 숫자: <b>1</b>」' + got('memo'));
+          }
+          break;
+
+        case 'lock':
+          openKeypad();
+          break;
+
+        default:
+          showDialog(spot.name, spot.text);
+      }
+    }
+
+    // ----- 힌트 -----
+    function hintText() {
+      if (!has('note'))     return '잠들기 전에 베개 밑에 뭘 넣어 뒀던 것 같은데…';
+      if (!has('bookmark')) return '쪽지가 말한 <b>빨간 책</b>을 책장에서 찾아보자.';
+      if (!has('key'))      return '큰 가구 안에 뭔가 숨어 있을지도. 문이 달린 가구는?';
+      if (!has('memo'))     return '작은 열쇠로 열 수 있는 곳은… 책상 쪽을 보자.';
+      return '모은 숫자를 <b>첫 번째 → 두 번째 → 세 번째</b> 순서로 방문 자물쇠에 입력하자.';
+    }
+    document.getElementById('hint-btn').addEventListener('click', () => {
+      if (ui !== 'none' || state.escaped) return;
+      state.hints++;
+      showDialog('💡 힌트', hintText());
+    });
+
+    // ----- 비밀번호 자물쇠 -----
+    const keypad = document.getElementById('keypad');
+    const keypadPanel = document.getElementById('keypad-panel');
+    const keypadMsg = document.getElementById('keypad-msg');
+    const codeSpans = document.querySelectorAll('#code span');
+    let code = '';
+
+    function renderCode() {
+      codeSpans.forEach((s, i) => { s.textContent = code[i] || ''; });
+    }
+    function openKeypad() {
+      code = '';
+      renderCode();
+      keypadMsg.textContent = '3자리 숫자를 입력하세요';
+      keypadMsg.className = '';
+      keypad.style.display = 'flex';
+      ui = 'keypad';
+      hideTooltip();
+    }
+    function closeKeypad() {
+      keypad.style.display = 'none';
+      ui = 'none';
+    }
+    function pressKey(k) {
+      if (k === '⌫') code = code.slice(0, -1);
+      else if (k === '확인') return submitCode();
+      else if (code.length < 3) code += k;
+      sfx.tap();
+      renderCode();
+    }
+    function submitCode() {
+      if (code.length < 3) {
+        keypadMsg.textContent = '숫자 3개를 모두 입력하세요';
+        return;
+      }
+      if (code === PASSWORD) {
+        closeKeypad();
+        escapeRoom();
+      } else {
+        sfx.wrong();
+        keypadMsg.textContent = '딸깍… 안 열린다.';
+        keypadMsg.className = 'bad';
+        keypadPanel.classList.remove('shake');
+        void keypadPanel.offsetWidth;            // 흔들기 애니메이션 다시 시작
+        keypadPanel.classList.add('shake');
+        code = '';
+        renderCode();
+      }
+    }
+
+    const keysEl = document.getElementById('keys');
+    ['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', '확인'].forEach((k) => {
+      const b = document.createElement('button');
+      b.textContent = k;
+      if (k === '확인') b.className = 'ok';
+      b.addEventListener('click', () => pressKey(k));
+      keysEl.appendChild(b);
+    });
+    document.getElementById('keypad-close').addEventListener('click', closeKeypad);
+    keypad.addEventListener('pointerdown', (e) => { if (e.target === keypad) closeKeypad(); }); // 바깥 클릭 시 닫기
+
+    // ----- 탈출! -----
+    const formatTime = (ms) => {
+      const s = Math.floor(ms / 1000);
+      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    };
+    function escapeRoom() {
+      state.escaped = true;
+      state.endTime = performance.now();
+      ui = 'end';
+      anim.door = -1.5;
+      exitLight.visible = true;
+      stopGlow('lock');
+      sfx.open();
+      sfx.win();
+      setTimeout(() => {
+        document.getElementById('end-time').textContent = formatTime(state.endTime - state.startTime);
+        document.getElementById('end-hints').textContent = `${state.hints}번`;
+        document.getElementById('end').style.display = 'flex';
+      }, 1600);
+    }
+    document.getElementById('restart').addEventListener('click', () => location.reload());
+
+    // ----- 클릭 / 키보드 -----
+    window.addEventListener('pointerdown', (e) => {
+      if (ui === 'dialog') { closeDialog(); return; }   // 대사창이 열려 있으면 닫기만
+      if (ui !== 'none') return;
+      if (e.target !== renderer.domElement) return;
+      const spot = pickSpot(e);
+      if (spot) interact(spot);
+    });
+    window.addEventListener('keydown', (e) => {
+      if (ui === 'dialog' && e.key === 'Escape') closeDialog();
+      if (ui === 'keypad') {
+        if (e.key === 'Escape') closeKeypad();
+        else if (/^[0-9]$/.test(e.key)) pressKey(e.key);
+        else if (e.key === 'Backspace') pressKey('⌫');
+        else if (e.key === 'Enter') pressKey('확인');
+      }
+    });
+
+    renderBag();
+
+    // ===== 화면 크기 변경 대응 =====
+    window.addEventListener('resize', () => {
+      const a = window.innerWidth / window.innerHeight;
+      camera.left = (-VIEW_SIZE * a) / 2;
+      camera.right = (VIEW_SIZE * a) / 2;
+      camera.top = VIEW_SIZE / 2;
+      camera.bottom = -VIEW_SIZE / 2;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // ===== 렌더 루프 =====
+    const clock = new THREE.Clock();
+    const timerEl = document.getElementById('timer');
+    let t = 0;
+    renderer.setAnimationLoop(() => {
+      const dt = Math.min(clock.getDelta(), 0.05);
+      t += dt;
+
+      // 단서가 숨 쉬듯 은은하게 반짝임 (마우스를 올린 단서는 더 밝게)
+      const pulse = 0.15 + 0.35 * (Math.sin(t * 3) + 1) / 2;
+      const hoverGlow = hovered && hovered.glow ? clues[hovered.glow] : null;
+      glowing.forEach((m) => { m.material.emissiveIntensity = m === hoverGlow ? 1.2 : pulse; });
+
+      // 옷장 문, 서랍, 방문을 목표 위치로 부드럽게 움직임
+      const k = 1 - Math.exp(-dt * 5);
+      wardrobeDoor.rotation.y += (anim.wardrobe - wardrobeDoor.rotation.y) * k;
+      drawer.position.x += (anim.drawer - drawer.position.x) * k;
+      doorPivot.rotation.y += (anim.door - doorPivot.rotation.y) * k * 0.6;
+
+      // 타이머
+      if (!state.escaped) timerEl.textContent = formatTime(performance.now() - state.startTime);
+
+      renderer.render(scene, camera);
+    });
+  </script>
+</body>
+</html>
