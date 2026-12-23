@@ -1,6 +1,6 @@
 // 벽돌깨기 썸네일: 색깔 벽돌 줄 그리기 (몇 칸은 깨진 상태)
 (function () {
-  const colors = ['#ff4fa3', '#ff8a3d', '#ffd166', '#3ee6ff'];
+  const colors = ['#ff4fa3', '#ffd166', '#5be08a', '#3ee6ff'];
   const gone = new Set([11, 12, 19, 20, 21, 27, 28, 29, 30]);
   const box = document.getElementById('brickThumb');
   for (let i = 0; i < 32; i++) {

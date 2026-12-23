@@ -4,7 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MY ARCADE · 내 작품 포트폴리오</title>
+<!-- 글꼴: Galmuri(한글 픽셀 제목) · Silkscreen(영문 아케이드 글씨) · Noto Sans KR(본문) -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Silkscreen:wght@400;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -12,172 +16,184 @@
 <!-- ───────── 공통 상단 메뉴 ───────── -->
 <header class="site-menu">
   <div class="site-menu__inner">
-    <a class="site-logo" href="index.html#about">MY<span>·</span>ARCADE</a>
+    <a class="site-logo" href="index.html#about">MY<span aria-hidden="true">·</span>ARCADE</a>
     <nav class="site-nav" aria-label="공통 메뉴">
       <a href="index.html#about">소개</a>
       <a href="index.html#works">작품</a>
-      <a href="index.html#support">후원하기</a>
+      <a class="nav-cta" href="index.html#support">후원하기</a>
     </nav>
   </div>
 </header>
 
-<main>
+<main class="wrap">
   <!-- ───────── 내 소개 (이름·문장은 자유롭게 바꾸세요) ───────── -->
-  <section id="about">
-    <div class="wrap hero">
-      <div class="avatar" aria-hidden="true">🕹️</div>
-      <div>
-        <h1>안녕하세요</h1>
-        <p>Claude와 함께 HTML·CSS·JavaScript로 브라우저에서 바로 즐길 수 있는 작품을 만들고 있어요.
-           2D 캔버스 게임부터 three.js로 만든 3D 공간까지, 아이디어를 하나씩 직접 굴러가는 화면으로 바꿔 보는 중입니다.</p>
-        <div class="tags">
-          <span>HTML / CSS</span><span>JavaScript</span><span>Canvas 2D</span><span>three.js</span><span>Claude Code</span>
-        </div>
+  <section id="about" class="hero" aria-labelledby="about-title">
+    <div class="avatar" aria-hidden="true">
+      <!-- 아케이드 조이스틱 그림 -->
+      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="14" y="42" width="36" height="10" rx="4" fill="#181b27" stroke="#3ee6ff" stroke-width="2"/>
+        <rect x="20" y="38" width="24" height="5" rx="2" fill="#2c3147"/>
+        <rect x="29.5" y="22" width="5" height="17" rx="2.5" fill="#e8eaf2"/>
+        <circle cx="32" cy="18" r="9" fill="#ff4fa3" stroke="#ffd9e4" stroke-width="1.5"/>
+        <circle cx="29" cy="15" r="2.5" fill="#ffffff" fill-opacity="0.7"/>
+        <circle cx="42" cy="47" r="2.5" fill="#ffd166"/>
+      </svg>
+    </div>
+    <div class="hero__text">
+      <h1 id="about-title">안녕하세요</h1>
+      <p>Claude와 함께 HTML·CSS·JavaScript로 브라우저에서 바로 즐길 수 있는 작품을 만들고 있어요.
+         2D 캔버스 게임부터 three.js로 만든 3D 공간까지, 아이디어를 하나씩 직접 굴러가는 화면으로 바꿔 보는 중입니다.</p>
+      <div class="tags" aria-label="사용 기술">
+        <span>HTML / CSS</span><span>JavaScript</span><span>Canvas 2D</span><span>three.js</span><span>Claude Code</span>
       </div>
     </div>
   </section>
 
   <!-- ───────── 작품 카드 4개 ───────── -->
-  <section id="works">
-    <div class="wrap">
-      <div class="sec-title"><h2>작품</h2><small>카드의 버튼을 누르면 새 탭에서 열려요</small></div>
-      <div class="cards">
+  <section id="works" aria-labelledby="works-title">
+    <div class="sec-title"><h2 id="works-title">작품</h2><small>카드의 버튼을 누르면 새 탭에서 열려요</small></div>
+    <div class="cards">
 
-        <!-- 1. NEON STUDY (start.bat) -->
-        <article class="card" style="--accent: var(--pink)">
-          <div class="thumb t-study" aria-hidden="true">
-            <span class="badge">3D · 뽀모도로</span>
-            <div class="sign">STUDY<br>WITH ME</div>
-            <div class="window"></div>
-            <div class="timer">25:00</div>
-            <div class="desk"></div>
+      <!-- 1. NEON STUDY (start.bat) -->
+      <article class="card" style="--accent: var(--pink)">
+        <div class="thumb t-study" aria-hidden="true">
+          <span class="badge">3D · 뽀모도로</span>
+          <div class="window"></div>
+          <div class="desk"></div>
+          <div class="sign">STUDY WITH ME</div>
+          <div class="timer">25:00</div>
+        </div>
+        <div class="card-body">
+          <h3>NEON STUDY</h3>
+          <p>네온 불빛이 켜진 픽셀 서재에서 함께 공부하는 study with me 뽀모도로 타이머.</p>
+          <ul>
+            <li>태블릿을 누르면 WORK·BREAK 타이머와 타임 테이블</li>
+            <li>헤드폰을 누르면 YouTube 음악 재생</li>
+            <li>창밖 도시를 낮·새벽·밤으로 바꾸기</li>
+          </ul>
+          <div class="stack"><span>three.js</span><span>픽셀 텍스처</span><span>Node 서버</span></div>
+          <div class="actions">
+            <a class="btn" href="study-with-me/index.html" target="_blank" rel="noopener">열어 보기</a>
+            <span class="hint">YouTube까지 페이지 안에서 재생하려면 <code>study-with-me/start.bat</code>을 더블클릭하세요 (Node.js 필요).</span>
           </div>
-          <div class="card-body">
-            <h3>NEON STUDY</h3>
-            <p>네온 불빛이 켜진 픽셀 서재에서 함께 공부하는 study with me 뽀모도로 타이머.</p>
-            <ul>
-              <li>태블릿을 누르면 WORK·BREAK 타이머와 타임 테이블</li>
-              <li>헤드폰을 누르면 YouTube 음악 재생</li>
-              <li>창밖 도시를 낮·새벽·밤으로 바꾸기</li>
-            </ul>
-            <div class="stack"><span>three.js</span><span>픽셀 텍스처</span><span>Node 서버</span></div>
-            <div class="actions">
-              <a class="btn" href="study-with-me/index.html" target="_blank" rel="noopener">열어 보기</a>
-              <span class="hint">YouTube까지 페이지 안에서 재생하려면 <code>study-with-me/start.bat</code>을 더블클릭하세요 (Node.js 필요).</span>
-            </div>
-          </div>
-        </article>
+        </div>
+      </article>
 
-        <!-- 2. 벽돌깨기 (game.html) -->
-        <article class="card" style="--accent: var(--cyan)">
-          <div class="thumb t-brick" aria-hidden="true">
-            <span class="badge" style="top:auto; bottom:12px">2D · 아케이드</span>
-            <div class="bricks" id="brickThumb"></div>
-            <div class="ball"></div>
-            <div class="paddle"></div>
+      <!-- 2. 벽돌깨기 (game.html) -->
+      <article class="card" style="--accent: var(--cyan)">
+        <div class="thumb t-brick" aria-hidden="true">
+          <span class="badge badge--bottom">2D · 아케이드</span>
+          <div class="bricks" id="brickThumb"></div>
+          <div class="ball"></div>
+          <div class="paddle"></div>
+        </div>
+        <div class="card-body">
+          <h3>벽돌깨기</h3>
+          <p>벽돌을 깰수록 뒤에 숨은 크리스마스 사진이 드러나는 5스테이지 벽돌깨기.</p>
+          <ul>
+            <li>🔥 불꽃 · 💣 폭탄 · ✨ 멀티볼 등 아이템 6종</li>
+            <li>방향키 또는 마우스로 패들 조작</li>
+            <li>스테이지마다 빨라지는 공</li>
+          </ul>
+          <div class="stack"><span>Canvas 2D</span><span>JavaScript</span></div>
+          <div class="actions">
+            <a class="btn" href="game.html" target="_blank" rel="noopener">플레이</a>
           </div>
-          <div class="card-body">
-            <h3>벽돌깨기</h3>
-            <p>벽돌을 깰수록 뒤에 숨은 크리스마스 사진이 드러나는 5스테이지 벽돌깨기.</p>
-            <ul>
-              <li>🔥 불꽃 · 💣 폭탄 · ✨ 멀티볼 등 아이템 6종</li>
-              <li>방향키 또는 마우스로 패들 조작</li>
-              <li>스테이지마다 빨라지는 공</li>
-            </ul>
-            <div class="stack"><span>Canvas 2D</span><span>JavaScript</span></div>
-            <div class="actions">
-              <a class="btn" href="game.html" target="_blank" rel="noopener">플레이</a>
-            </div>
-          </div>
-        </article>
+        </div>
+      </article>
 
-        <!-- 3. 내 방 탈출 (3D-GAME) -->
-        <article class="card" style="--accent: var(--gold)">
-          <div class="thumb t-room" aria-hidden="true">
-            <span class="badge">3D · 방탈출</span>
-            <div class="iso">
-              <div class="floor"></div>
-              <div class="wall-l"></div>
-              <div class="wall-r"></div>
-              <div class="door"></div>
-              <div class="key">🗝️</div>
-            </div>
-            <div class="code">? ? ?</div>
+      <!-- 3. 내 방 탈출 (3D-GAME) -->
+      <article class="card" style="--accent: var(--gold)">
+        <div class="thumb t-room" aria-hidden="true">
+          <span class="badge">3D · 방탈출</span>
+          <div class="iso">
+            <div class="floor"></div>
+            <div class="wall-l"></div>
+            <div class="wall-r"></div>
+            <div class="door"></div>
+            <div class="key">🗝️</div>
           </div>
-          <div class="card-body">
-            <h3>내 방 탈출</h3>
-            <p>내 방에 갇혔다! 곳곳에 숨은 단서를 찾아 비밀번호를 풀고 방문을 여는 쿼터뷰 방탈출.</p>
-            <ul>
-              <li>마우스로 가리키고 클릭해서 물건 조사</li>
-              <li>열쇠·메모를 모으는 인벤토리</li>
-              <li>탈출하면 걸린 시간 기록</li>
-            </ul>
-            <div class="stack"><span>three.js</span><span>퍼즐</span></div>
-            <div class="actions">
-              <a class="btn" href="3D-GAME/index.html" target="_blank" rel="noopener">탈출 시작</a>
-            </div>
+          <div class="code">? ? ?</div>
+        </div>
+        <div class="card-body">
+          <h3>내 방 탈출</h3>
+          <p>내 방에 갇혔다! 곳곳에 숨은 단서를 찾아 비밀번호를 풀고 방문을 여는 쿼터뷰 방탈출.</p>
+          <ul>
+            <li>마우스로 가리키고 클릭해서 물건 조사</li>
+            <li>열쇠·메모를 모으는 인벤토리</li>
+            <li>탈출하면 걸린 시간 기록</li>
+          </ul>
+          <div class="stack"><span>three.js</span><span>퍼즐</span></div>
+          <div class="actions">
+            <a class="btn" href="3D-GAME/index.html" target="_blank" rel="noopener">탈출 시작</a>
           </div>
-        </article>
+        </div>
+      </article>
 
-        <!-- 4. 크리스마스 편지 찾기 (개인-작업) -->
-        <article class="card" style="--accent: #5be08a">
-          <div class="thumb t-xmas" aria-hidden="true">
-            <span class="badge">2D · 숨은 편지 찾기</span>
-            <div class="fireplace">
-              <span class="stocking" style="left:10px">🧦</span>
-              <span class="stocking" style="right:10px">🧦</span>
-              <span class="flame">🔥</span>
-            </div>
-            <div class="letter">✉️</div>
-            <div class="trunk"></div>
-            <div class="tree"></div>
-            <div class="star">⭐</div>
-            <div class="gifts">🎁🎁</div>
-            <div class="lock">🔒 ••••</div>
+      <!-- 4. 크리스마스 편지 찾기 (개인-작업) -->
+      <article class="card" style="--accent: var(--green)">
+        <div class="thumb t-xmas" aria-hidden="true">
+          <span class="badge">2D · 숨은 편지 찾기</span>
+          <div class="fireplace">
+            <span class="stocking" style="left:10px">🧦</span>
+            <span class="stocking" style="right:10px">🧦</span>
+            <span class="flame">🔥</span>
           </div>
-          <div class="card-body">
-            <h3>크리스마스 편지 찾기</h3>
-            <p>벽난로와 트리가 있는 거실 곳곳에 숨은 가족 편지를 찾아, 각자의 비밀번호로 열어 보는 크리스마스 메시지.</p>
-            <ul>
-              <li>15곳 중 무작위 3곳에 숨은 편지 · ↻ 처음부터로 다시 섞기</li>
-              <li>비밀번호로 암호화된 편지와 기프티콘 코드 복사</li>
-              <li>틀리면 펑! 3번 틀리면… 😱</li>
-            </ul>
-            <div class="stack"><span>SVG 애니메이션</span><span>Web Crypto</span><span>JavaScript</span></div>
-            <div class="actions">
-              <a class="btn" href="개인-작업/크리스마스-편지.html" target="_blank" rel="noopener">편지 찾으러 가기</a>
-              <span class="hint">비밀번호 힌트를 잘 읽어 보세요. 직접 만들려면 <code>개인-작업/index.html</code>을 여세요.</span>
-            </div>
+          <div class="letter">✉️</div>
+          <div class="trunk"></div>
+          <div class="tree"></div>
+          <div class="star">⭐</div>
+          <div class="gifts">🎁🎁</div>
+          <div class="lock">🔒 ••••</div>
+        </div>
+        <div class="card-body">
+          <h3>크리스마스 편지 찾기</h3>
+          <p>벽난로와 트리가 있는 거실 곳곳에 숨은 가족 편지를 찾아, 각자의 비밀번호로 열어 보는 크리스마스 메시지.</p>
+          <ul>
+            <li>15곳 중 무작위 3곳에 숨은 편지 · ↻ 처음부터로 다시 섞기</li>
+            <li>비밀번호로 암호화된 편지와 기프티콘 코드 복사</li>
+            <li>틀리면 펑! 3번 틀리면… 😱</li>
+          </ul>
+          <div class="stack"><span>SVG 애니메이션</span><span>Web Crypto</span><span>JavaScript</span></div>
+          <div class="actions">
+            <a class="btn" href="개인-작업/크리스마스-편지.html" target="_blank" rel="noopener">편지 찾으러 가기</a>
+            <span class="hint">비밀번호 힌트를 잘 읽어 보세요. 직접 만들려면 <code>개인-작업/index.html</code>을 여세요.</span>
           </div>
-        </article>
+        </div>
+      </article>
 
-        <!-- ───────── 후원하기 (넓은 화면에서는 4번째 카드 옆 빈칸에 들어가요) ───────── -->
-        <section id="support">
-          <div class="sec-title"><h2>후원하기</h2><small>작품이 마음에 들었다면!</small></div>
-      <form class="support-box" id="supportForm">
-        <div class="insert-coin" aria-hidden="true"><span class="coin">🪙</span><h3>INSERT COIN</h3></div>
-        <p>다음 작품을 만드는 데 큰 힘이 됩니다. 후원할 금액을 골라 주세요.</p>
-        <fieldset class="amounts">
-          <legend>후원 금액</legend>
-          <label class="amount vip" id="vipAmount">
-            <em class="crown">👑 강력 추천</em>
-            <input type="radio" name="amount" value="1000000">
-            <span><b>100만원</b><small>전설의 후원자</small></span>
-          </label>
-          <label class="amount">
-            <input type="radio" name="amount" value="100000" checked>
-            <span><b>10만원</b><small>든든한 후원자</small></span>
-          </label>
-          <label class="amount">
-            <input type="radio" name="amount" value="10000">
-            <span><b>1만원</b><small>고마운 후원자</small></span>
-          </label>
-        </fieldset>
-        <button class="btn" type="submit">후원하기</button>
-      </form>
-        </section>
+      <!-- ───────── 후원하기 (넓은 화면에서는 4번째 카드 옆 2칸을 채워요) ───────── -->
+      <section id="support" aria-labelledby="support-title">
+        <div class="support-head">
+          <div class="sec-title"><h2 id="support-title">후원하기</h2><small>작품이 마음에 들었다면!</small></div>
+          <span class="free-play" aria-hidden="true">FREE PLAY MODE</span>
+        </div>
+        <form class="support-box" id="supportForm">
+          <div class="insert-coin" aria-hidden="true">
+            <span class="coin">$</span>
+            <h3>INSERT COIN</h3>
+          </div>
+          <p>다음 작품을 만드는 데 큰 힘이 됩니다. 후원할 금액을 골라 주세요.</p>
+          <fieldset class="amounts">
+            <legend>후원 금액</legend>
+            <label class="amount vip" id="vipAmount">
+              <em class="crown">👑 강력 추천</em>
+              <input type="radio" name="amount" value="1000000">
+              <span><b>100만원</b><small>전설의 후원자</small></span>
+            </label>
+            <label class="amount">
+              <input type="radio" name="amount" value="100000" checked>
+              <span><b>10만원</b><small>든든한 후원자</small></span>
+            </label>
+            <label class="amount">
+              <input type="radio" name="amount" value="10000">
+              <span><b>1만원</b><small>고마운 후원자</small></span>
+            </label>
+          </fieldset>
+          <button class="btn" type="submit">후원하기</button>
+        </form>
+      </section>
 
-      </div>
     </div>
   </section>
 </main>
@@ -206,7 +222,7 @@
   </div>
 </div>
 
-<footer>
+<footer class="site-footer">
   <div class="wrap">MY·ARCADE — HTML · CSS · JavaScript로 만든 작품 모음</div>
 </footer>
 
