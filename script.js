@@ -1,6 +1,6 @@
 // 벽돌깨기 썸네일: 색깔 벽돌 줄 그리기 (몇 칸은 깨진 상태)
 (function () {
-  const colors = ['#ff4fa3', '#ff8a3d', '#ffd166', '#3ee6ff'];
+  const colors = ['#ff7a59', '#ffa94d', '#ffd36b', '#6fd3ca'];   // 코랄·주황·노랑·민트
   const gone = new Set([11, 12, 19, 20, 21, 27, 28, 29, 30]);
   const box = document.getElementById('brickThumb');
   for (let i = 0; i < 32; i++) {
@@ -21,12 +21,12 @@
   const mockBox = mockModal.querySelector('.mock');
   const MOCKS = {
     10000: {
-      cls: 'm1', color: '#3ee6ff', face: '🤣',
+      cls: 'm1', color: '#0f7069', face: '🤣',
       sub: '1만원이요? 떡볶이 1인분 값인데요…',
       lol: ['ㅋㅋㅋ', 'ㅋㅋ', '푸핫', 'ㅋㅋㅋㅋ', '풉']
     },
     100000: {
-      cls: 'm10', color: '#ff8a3d', face: '😏',
+      cls: 'm10', color: '#a8500a', face: '😏',
       sub: '10만원? 에이~ 통 크게 가 보자고요.',
       lol: ['흥', '쯧쯧', '에휴', '흠~', '겨우?']
     }
@@ -71,13 +71,13 @@
     const ctx = cv.getContext('2d');
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const W = cv.width = innerWidth * dpr, H = cv.height = innerHeight * dpr;
-    const colors = ['#ff4fa3', '#3ee6ff', '#ffd166', '#4361ee', '#5be08a', '#ff8a3d', '#ffffff'];
+    const colors = ['#ff6f91', '#2bb3a6', '#ffbf2e', '#6a7cf0', '#3fbf6b', '#ff7a3d', '#e0457b'];
     const parts = [];
     const burst = (x, y) => {
       const c = colors[Math.floor(Math.random() * colors.length)];
       for (let i = 0; i < 70; i++) {
         const a = Math.random() * Math.PI * 2, s = (2 + Math.random() * 6) * dpr;
-        parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, c: Math.random() < .75 ? c : '#fff', r: (1.5 + Math.random() * 2) * dpr, type: 'spark' });
+        parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, c: Math.random() < .75 ? c : '#ffbf2e', r: (1.5 + Math.random() * 2) * dpr, type: 'spark' });
       }
     };
     const confetti = () => {
